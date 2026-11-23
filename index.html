@@ -494,7 +494,7 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
 .lb-title{display:block;margin-top:3px;color:var(--parchment);font:600 1rem/1.25 'Inter',sans-serif;letter-spacing:-.015em;}
 .lb-small{margin:7px 0 12px;color:var(--slate);font:400 .73rem/1.45 'Inter',sans-serif;}
 .lb-join{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 0 10px;}
-.lb-join[hidden],.lb-me[hidden]{display:none!important;}
+.lb-join[hidden],.lb-me[hidden],.lb-list[hidden],.lb-empty[hidden],#lbRefreshBtn[hidden]{display:none!important;}
 .lb-input{width:100%;min-width:0;min-height:40px;padding:9px 11px;border:1px solid var(--hair);border-radius:9px;background:rgba(255,255,255,.045);color:var(--parchment);font:400 .78rem/1.2 'Inter',sans-serif;}
 .lb-input::placeholder{color:var(--slate-dim);opacity:.9;}
 .lb-section .panel-action{display:inline-flex;align-items:center;justify-content:center;min-width:70px;min-height:40px;padding:8px 12px;border-radius:9px;font:500 .76rem/1 'Inter',sans-serif;white-space:nowrap;}
@@ -989,7 +989,7 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
     if(lbJoinWrap) lbJoinWrap.hidden = hasUser;
     if(lbMeWrap) lbMeWrap.hidden = !hasUser;
     if(lbList) lbList.hidden = !hasUser;
-    if(lbEmpty) lbEmpty.hidden = !hasUser;
+    if(lbEmpty && !hasUser) lbEmpty.hidden = true;
     if(lbRefreshBtn) lbRefreshBtn.hidden = !hasUser;
     var currentName = document.getElementById('lbCurrentName');
     if(currentName) currentName.textContent = lbUserName || '';

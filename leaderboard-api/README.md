@@ -1,35 +1,41 @@
 # Meridian Leaderboard API
 
-Small Express + MongoDB backend for the Meridian static site leaderboard. It stores a display name and total focus time (seconds).
+Express + MongoDB backend for the Meridian static site. It preserves lifetime focus totals while maintaining season scores and day-level focus aggregates.
+
+## Season timing and data retention
+
+Season 2 starts at **2026-11-30 00:00:00 Asia/Kolkata (IST)**. The first request or scheduled activation after that instant snapshots the top two Season 1 members, preserves all existing lifetime totals, and starts Season 2 scores at zero. The current leaderboard returns the active season's score; `allTimeSeconds` remains the cumulative lifetime value. Season 1 champions are exposed by `GET /season` after rollover.
+
+Day-level focus tracking begins when the updated API is deployed. The database contains no historical daily records, so earlier all-time totals cannot be broken down retroactively by date or weekday. Daily summaries and streaks only include focus time recorded by the updated `/tick` endpoint.
 
 ## Endpoints
 
-- `GET /leaderboard` — returns users sorted by `totalSeconds` desc.
-- `POST /join` — body `{ "name": "YourName" }`. Creates or resumes a user by normalized name and returns `{ userId, name, totalSeconds }`.
-- `POST /sync` — body `{ "userId": "...", "totalSeconds": 1234 }`. Atomically stores the greater of the supplied legacy total and the database total, returning the canonical `{ userId, name, totalSeconds }`. Send `0` to read the canonical total without changing it.
-- `POST /tick` — body `{ "userId": "...", "seconds": 30 }`. Atomically adds time with a 20-second concurrency guard and returns `{ userId, totalSeconds }`. New clients should include a unique `tickId`; retries of a recent ID are idempotent and return `duplicate: true`. If the concurrency guard rejects an unaccepted tick, the response has `ignored: true`; clients must retain and retry it.
+- `GET /leaderboard` — current-season standings, ordered by season score, with `userId`, `name`, `totalSeconds` (current season), `seasonSeconds`, `allTimeSeconds`, and `seasonNumber`.
+- `GET /season` — active season metadata and the Season 1 top-two snapshot once Season 2 has started.
+- `GET /stats/:userId` — all-time and active-season totals, current rank, best/least active recorded day, weekday totals, study-day count, streak, average per tracked day, and up to 14 recent tracked days. The response notes that pre-deployment history is unavailable.
+- `POST /join` — body `{ "name": "YourName" }`. Resumes an existing normalized account and returns its identity and current totals. New names are not created by this endpoint.
+- `POST /sync` — body `{ "userId": "...", "totalSeconds": 1234 }`. Merges a legacy device total using `$max`; it never reduces lifetime focus. Before the Season 2 cutoff, it also preserves the Season 1 score. Send `0` to read the canonical total without changing it.
+- `POST /tick` — body `{ "userId": "...", "seconds": 10, "tickId": "unique-id" }`. Accepts 1–60 second batches. A recent repeated `tickId` is idempotent; clients should retain and retry the same ID and seconds until acknowledged. Requests without `tickId` retain the legacy 20-second guard for older clients. Accepted ticks update lifetime, season, and IST-day totals.
 - `GET /` — health message.
 
 ## Environment variables
 
-- `MONGODB_URI` (required) — MongoDB connection string (e.g. MongoDB Atlas).
+- `MONGODB_URI` (required) — MongoDB connection string, such as MongoDB Atlas.
 - `PORT` — provided by Render automatically.
 
 ## Run locally
 
 ```bash
 npm install
-set MONGODB_URI=your_connection_string   # PowerShell: $env:MONGODB_URI="..."
+# Set MONGODB_URI in your environment, then:
 npm start
 ```
 
 ## Deploy on Render
 
-1. Push this repo to GitHub.
-2. In Render: **New + → Web Service** and connect this repo.
-3. **Build Command:** `npm install`
-4. **Start Command:** `npm start`
-5. Add environment variable `MONGODB_URI` with your Atlas connection string.
-6. Deploy and use the service URL as the API base.
+1. Connect this repository as a Render Web Service.
+2. Use `npm install` as the build command and `npm start` as the start command.
+3. Set `MONGODB_URI` in the service environment.
+4. Deploy and use the service URL as the frontend API base.
 
-Notes: `CORS` is enabled for browser requests from the static site. For 5 trusted users, `/join` reuses the same normalized name so you can resume the same record on another device. `/sync` is intended for one-time migration of each user's existing browser total; it never lowers an existing database total. Every user must open the updated site on each device with legacy local data so that device can submit its saved value.
+CORS is enabled for browser requests. Existing normalized names resume the same member across devices. Deploy the API before the frontend: the new UI uses `/season` and `/stats/:userId`, and sync batches every 10 seconds with idempotent tick IDs. A frontend-only rollout to the old API will not provide season or daily-stat behavior.

@@ -584,30 +584,30 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
   .season-token-back{transform:rotateY(180deg)}
   .season-token::before{content:'';position:absolute;inset:-76px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,243,190,.95) 0 1.3deg,transparent 1.3deg 12deg);mask:radial-gradient(circle,transparent 0 48%,#000 53% 58%,transparent 64%);opacity:0;transform:scale(.18) rotate(-12deg)}
   .season-token::after{content:'';position:absolute;inset:-28px;border:2px solid rgba(255,239,183,.88);border-radius:50%;box-shadow:0 0 30px rgba(255,221,133,.8),inset 0 0 24px rgba(255,221,133,.25);opacity:0;transform:scale(.2)}
-  .season-token-flash{position:absolute;z-index:4;inset:-92px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,239,.72) 0,rgba(255,231,154,.58) 8%,rgba(233,169,55,.24) 30%,transparent 68%);opacity:0;transform:scale(.12);pointer-events:none}
+  .season-token-flash{position:absolute;z-index:4;inset:-26px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,239,.20) 0,rgba(255,231,154,.28) 18%,rgba(233,169,55,.14) 42%,transparent 72%);opacity:0;transform:scale(.28);pointer-events:none}
   .season-token-particles{position:absolute;z-index:5;inset:-108px;pointer-events:none}
-  .season-token-particle{position:absolute;left:50%;top:50%;width:var(--size);height:calc(var(--size)*2.6);background:var(--tone);box-shadow:0 0 12px rgba(255,223,144,.95);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);opacity:0}
+  .season-token-particle{position:absolute;left:50%;top:50%;width:var(--size);height:calc(var(--size)*2.6);background:var(--tone);box-shadow:0 0 7px rgba(255,223,144,.55);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);opacity:0}
   .season-reveal.season-opening .season-token{animation:seasonTokenLaunch 4.45s cubic-bezier(.14,.8,.18,1) both}
   .season-reveal.season-opening .season-token::before{animation:seasonRays .95s 2.8s ease-out both}
   .season-reveal.season-opening .season-token::after{animation:seasonRing .9s 2.82s ease-out both}
   .season-reveal.season-opening .season-token-flash{animation:seasonFlash .48s 2.83s ease-out both}
   .season-reveal.season-opening .season-token-particle{animation:seasonShardBlast 1.45s 2.8s cubic-bezier(.16,.58,.22,1) both}
   .season-reveal.season-shake{animation:seasonScreenShake .68s ease-in-out both}
-  .season-reveal-copy>*:not(.season-reveal-kicker){opacity:0;transform:translateY(13px)}
-  .season-reveal.season-copy-revealed .season-reveal-copy>*:not(.season-reveal-kicker){animation:seasonCopyIn .65s cubic-bezier(.18,.75,.2,1) both}
+  
+  
   .season-reveal h2{margin:0;font:600 clamp(2.2rem,6vw,5rem)/.98 'Inter',sans-serif;letter-spacing:-.07em;text-wrap:balance}
   .season-reveal h2 span{display:block;margin-top:8px;color:var(--brass);font:italic 400 clamp(2.1rem,5.6vw,4.8rem)/1 Georgia,'Times New Roman',serif;letter-spacing:-.055em}
   .season-reveal p{max-width:39ch;margin:18px 0 0;color:#B8BEC0;font:400 .9rem/1.65 'Inter',sans-serif}
   .season-reveal button{margin-top:19px;padding:12px 18px;border:1px solid var(--brass);border-radius:12px;background:var(--parchment);color:var(--ink);font:600 .8rem 'Inter',sans-serif;cursor:pointer;transition:transform .2s,opacity .2s}
   .season-reveal button:disabled{opacity:.45;cursor:wait}
   .season-reveal button:not(:disabled):hover{transform:translateY(-2px)}
-  @keyframes seasonTokenLaunch{0%{opacity:0;transform:translateY(90px) scale(.16) rotateZ(-34deg) rotateY(0)}10%{opacity:1;transform:translateY(0) scale(.72) rotateZ(-13deg) rotateY(180deg)}25%{transform:translateY(-9px) scale(1.2) rotateZ(8deg) rotateY(630deg)}39%{transform:translateY(0) scale(.93) rotateZ(-4deg) rotateY(1080deg)}50%{transform:translateY(-5px) scale(1.1) rotateZ(3deg) rotateY(1440deg)}55%{transform:translateX(-10px) scale(1.08) rotateZ(-4deg) rotateY(1440deg)}57%{transform:translateX(11px) scale(1.08) rotateZ(4deg) rotateY(1440deg)}59%{transform:translateX(-9px) scale(1.08) rotateZ(-3deg) rotateY(1440deg)}61%{transform:translateX(8px) scale(1.08) rotateZ(3deg) rotateY(1440deg)}63%{transform:translateX(-3px) scale(1.1) rotateZ(-1deg) rotateY(1440deg)}68%{opacity:1;transform:scale(1.42) rotateZ(0) rotateY(1440deg)}77%{opacity:.92;transform:scale(2.05) rotateZ(13deg) rotateY(1440deg)}88%{opacity:.16;transform:scale(3.1) rotateZ(28deg) rotateY(1440deg);filter:brightness(2.8)}100%{opacity:0;transform:scale(3.45) rotateZ(32deg) rotateY(1440deg);filter:brightness(3.2)}}
+  @keyframes seasonTokenLaunch{0%{opacity:0;transform:translateY(90px) scale(.16) rotateZ(-34deg) rotateY(0)}10%{opacity:1;transform:translateY(0) scale(.72) rotateZ(-13deg) rotateY(180deg)}25%{transform:translateY(-9px) scale(1.2) rotateZ(8deg) rotateY(630deg)}39%{transform:translateY(0) scale(.93) rotateZ(-4deg) rotateY(1080deg)}50%{transform:translateY(-5px) scale(1.1) rotateZ(3deg) rotateY(1440deg)}55%{transform:translateX(-8px) scale(1.06) rotateZ(-4deg) rotateY(1440deg)}57%{transform:translateX(8px) scale(1.06) rotateZ(4deg) rotateY(1440deg)}59%{transform:translateX(-6px) scale(1.06) rotateZ(-3deg) rotateY(1440deg)}61%{transform:translateX(5px) scale(1.06) rotateZ(3deg) rotateY(1440deg)}63%{transform:translateX(-2px) scale(1.08) rotateZ(-1deg) rotateY(1440deg)}68%{opacity:1;transform:scale(1.16) rotateZ(0) rotateY(1440deg)}77%{opacity:.8;transform:scale(1.3) rotateZ(8deg) rotateY(1440deg)}88%{opacity:.12;transform:scale(1.48) rotateZ(16deg) rotateY(1440deg);filter:brightness(1.3)}100%{opacity:0;transform:scale(1.58) rotateZ(20deg) rotateY(1440deg);filter:brightness(1.35)}}
   @keyframes seasonRays{0%{opacity:0;transform:scale(.18) rotate(-12deg)}20%{opacity:1}100%{opacity:0;transform:scale(1.45) rotate(16deg)}}
   @keyframes seasonRing{0%{opacity:1;transform:scale(.18)}100%{opacity:0;transform:scale(2.65)}}
-  @keyframes seasonFlash{0%{opacity:0;transform:scale(.12)}22%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(2.7)}}
+  @keyframes seasonFlash{0%{opacity:0;transform:scale(.28)}22%{opacity:.52;transform:scale(.72)}100%{opacity:0;transform:scale(1.18)}}
   @keyframes seasonShardBlast{0%{opacity:0;transform:translate(-50%,-50%) scale(.18) rotate(0)}10%,72%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.08) rotate(var(--rot))}
-  @keyframes seasonScreenShake{0%,100%{transform:translate3d(0,0,0)}12%{transform:translate3d(-13px,7px,0)}24%{transform:translate3d(11px,-8px,0)}36%{transform:translate3d(-9px,-5px,0)}48%{transform:translate3d(10px,7px,0)}60%{transform:translate3d(-6px,-4px,0)}72%{transform:translate3d(5px,3px,0)}84%{transform:translate3d(-2px,0,0)}}
-  @keyframes seasonCopyIn{to{opacity:1;transform:translateY(0)}}
+  @keyframes seasonScreenShake{0%,100%{transform:translate3d(0,0,0)}12%{transform:translate3d(-6px,3px,0)}24%{transform:translate3d(5px,-4px,0)}36%{transform:translate3d(-4px,-2px,0)}48%{transform:translate3d(4px,3px,0)}60%{transform:translate3d(-3px,-2px,0)}72%{transform:translate3d(2px,1px,0)}84%{transform:translate3d(-1px,0,0)}}
+  
   @media(max-width:760px){
     .meridian-recap{padding-top:calc(env(safe-area-inset-top) + 12px)}
     .recap-hero{display:block;padding-top:24px}
@@ -623,7 +623,7 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
     .season-token-caption{bottom:18px;font-size:.4rem}
   }
   @media(max-width:430px){.season-reveal-inner{grid-template-columns:minmax(0,1fr) 92px;gap:5px}.season-token{width:88px;height:88px}.season-token-rim{top:13px;font-size:.28rem}.season-token-number{font-size:3.3rem}.season-token-caption{bottom:11px;font-size:.27rem}.season-token-face{border-width:2px}.season-token-face::after{inset:6px}.season-reveal h2{font-size:2.1rem}.season-reveal h2 span{font-size:1.9rem}.season-reveal p{font-size:.76rem}}
-  @media(prefers-reduced-motion:reduce){.meridian-recap{animation:none}.season-token{animation:none}.season-token-particle{display:none}.season-reveal.season-opening .season-token{opacity:0}.season-reveal.season-copy-revealed .season-reveal-copy>*:not(.season-reveal-kicker){animation:none;opacity:1;transform:none}.recap-bar{transition:none}}
+  @media(prefers-reduced-motion:reduce){.meridian-recap{animation:none}.season-token{animation:none}.season-token-particle{display:none}.season-reveal.season-opening .season-token{opacity:0}.recap-bar{transition:none}}
 
 </style>
 </head>
@@ -1451,13 +1451,12 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
     if(!seasonReveal)return;
     var button=document.getElementById('seasonRevealButton');
     var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(button)button.disabled=true;
+    if(button)button.disabled=false;
     seasonReveal.classList.remove('season-opening','season-shake','season-copy-revealed');
     createSeasonTokenParticles();
     void seasonReveal.offsetWidth;
     seasonReveal.classList.add('season-opening');
     if(!reduce)window.setTimeout(function(){seasonReveal.classList.add('season-shake');window.setTimeout(function(){seasonReveal.classList.remove('season-shake');},700);},2820);
-    window.setTimeout(function(){seasonReveal.classList.add('season-copy-revealed');if(button)button.disabled=false;},reduce?80:4200);
   }
   function closeSeasonReveal(){
     if(seasonReveal)seasonReveal.hidden=true;

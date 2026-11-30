@@ -195,6 +195,9 @@ app.get('/leaderboard', async (req, res) => {
       totalSeconds: seasonSeconds(user, number),
       seasonSeconds: seasonSeconds(user, number),
       allTimeSeconds: Number(user.totalSeconds) || 0,
+      seasonOneSeconds: user.season1Seconds == null
+        ? (number === 1 ? seasonSeconds(user, 1) : 0)
+        : (Number(user.season1Seconds) || 0),
       seasonNumber: number,
       seasonRank: rankById.get(String(user._id)) || null,
       seasonOneBadgeRank: championRankById.get(String(user._id)) || null

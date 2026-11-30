@@ -552,7 +552,7 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
   .recap-standings{border-top:1px solid var(--hair)}
   .recap-player{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:11px;padding:13px 2px;border-bottom:1px solid var(--hair)}
   .recap-rank{color:var(--brass);font:500 .78rem 'Inter',sans-serif;font-variant-numeric:tabular-nums}
-  .recap-player-identity{display:flex;align-items:center;gap:8px;min-width:0}
+  .recap-player-identity{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
   .recap-player-name{min-width:0;color:var(--parchment);font:500 .84rem 'Inter',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .recap-player-time{color:var(--slate);font:500 .78rem 'Inter',sans-serif;font-variant-numeric:tabular-nums}
   .season-badge-art{width:25px;height:25px;flex:0 0 25px;object-fit:contain;border-radius:50%;border:1px solid rgba(216,184,114,.7);box-shadow:0 0 13px rgba(216,184,114,.18)}
@@ -625,6 +625,19 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
   @media(max-width:430px){.season-reveal-inner{grid-template-columns:minmax(0,1fr) 92px;gap:5px}.season-token{width:88px;height:88px}.season-token-rim{top:13px;font-size:.28rem}.season-token-number{font-size:3.3rem}.season-token-caption{bottom:11px;font-size:.27rem}.season-token-face{border-width:2px}.season-token-face::after{inset:6px}.season-reveal h2{font-size:2.1rem}.season-reveal h2 span{font-size:1.9rem}.season-reveal p{font-size:.76rem}}
   @media(prefers-reduced-motion:reduce){.meridian-recap{animation:none}.season-token{animation:none}.season-token-particle{display:none}.season-reveal.season-opening .season-token{opacity:0}.recap-bar{transition:none}}
 
+
+  .recap-player-name-line{display:flex;align-items:center;gap:8px;min-width:0}
+  .recap-player-history{color:var(--slate);font:400 .62rem/1.2 'Inter',sans-serif;font-variant-numeric:tabular-nums;opacity:.82}
+  .lb-identity{display:flex;align-items:center;gap:6px;min-width:0}
+  .lb-name{min-width:0;flex:1}
+  .lb-badge-art{width:17px;height:17px;flex:0 0 17px;object-fit:contain;border-radius:50%;border:1px solid rgba(216,184,114,.72);box-shadow:0 0 8px rgba(216,184,114,.2)}
+  .lb-alltime-caption{margin:3px 0 2px}
+  .customize-panel,.meridian-recap,.lb-list{scrollbar-width:none;-ms-overflow-style:none}
+  .customize-panel::-webkit-scrollbar,.meridian-recap::-webkit-scrollbar,.lb-list::-webkit-scrollbar{width:0;height:0;display:none}
+</style>
+<style id="season2-scrollbar-fixes">
+  .customize-panel,.meridian-recap,.lb-list{scrollbar-width:none!important;-ms-overflow-style:none!important}
+  .customize-panel::-webkit-scrollbar,.meridian-recap::-webkit-scrollbar,.lb-list::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 </style>
 </head>
 <body>
@@ -728,7 +741,7 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
       <button class="panel-action lb-inline-btn" id="lbChangeNameBtn" type="button">Change name</button>
     </div>
     <p class="panel-status" id="lbStatus" role="status" aria-live="polite"></p>
-    <ol class="lb-list" id="lbList"></ol>
+    <p class="lb-small lb-alltime-caption">All-time focus</p><ol class="lb-list" id="lbList"></ol>
     <p class="lb-empty" id="lbEmpty">Loading leaderboard...</p>
   </div>
 </div>
@@ -748,8 +761,8 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
       <section aria-labelledby="recapStandingsTitle">
         <h2 class="recap-section-title" id="recapStandingsTitle"><span id="recapBoardTitle">Season 1 standings</span><small id="recapMemberCount"></small></h2>
         <div class="recap-champions" id="recapChampions" hidden>
-          <div class="recap-champion"><span class="recap-champion-label">Season 1 · first</span><strong id="championOne">—</strong><span class="season-badge-slot" data-badge-image-slot="season-one-winner">Badge artwork pending</span></div>
-          <div class="recap-champion"><span class="recap-champion-label">Season 1 · second</span><strong id="championTwo">—</strong><span class="season-badge-slot" data-badge-image-slot="season-one-runner-up">Badge artwork pending</span></div>
+          <div class="recap-champion"><span class="recap-champion-label">Season 1 · first</span><strong id="championOne">—</strong></div>
+          <div class="recap-champion"><span class="recap-champion-label">Season 1 · second</span><strong id="championTwo">—</strong></div>
         </div>
         <ol class="recap-standings" id="recapLeaderboard"></ol>
       </section>
@@ -1171,38 +1184,48 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
     var name = String(item.name || '');
     return !!((lbUserId && String(item.userId || item.id || '') === String(lbUserId)) || (lbUserName && name.toLowerCase() === lbUserName.toLowerCase()));
   }
+  function lbApplySeasonNumber(value){
+    var next=Number(value);
+    if(!Number.isFinite(next)||next<1)return;
+    if(next!==lbSeasonNumber)lbSeasonSeconds=0;
+    lbSeasonNumber=next;
+  }
+
   function lbLeaderboardSeconds(item){
-    if(lbIsCurrentUser(item)) return (lbSeasonNumber >= 2 ? lbSeasonSeconds : lbServerSeconds) + Math.max(0, Math.floor(Number(pendingFocusSeconds) || 0));
-    var seconds = Number(item && (item.totalSeconds != null ? item.totalSeconds : item.seconds));
-    return Number.isFinite(seconds) ? seconds : 0;
+    var pending=Math.max(0,Math.floor(Number(pendingFocusSeconds)||0));
+    if(lbIsCurrentUser(item)){
+      var current=(!item._localOnly&&item.allTimeSeconds!=null)?Number(item.allTimeSeconds):Number(lbServerSeconds)||0;
+      return Math.max(Number.isFinite(current)?current:0,Number(lbServerSeconds)||0)+pending;
+    }
+    var seconds=Number(item&&(item.allTimeSeconds!=null?item.allTimeSeconds:(item.totalSeconds!=null?item.totalSeconds:item.seconds)));
+    return Number.isFinite(seconds)?seconds:0;
   }
   function lbRenderList(items){
-    if(!lbList || !lbEmpty) return;
-    var entries = Array.isArray(items) ? items.slice() : [];
-    if(entries.length && Number(entries[0].seasonNumber)) lbSeasonNumber = Number(entries[0].seasonNumber);
-    if(lbUserId && lbUserName && !entries.some(lbIsCurrentUser)){
-      entries.push({ userId:lbUserId, name:lbUserName, _localOnly:true });
-    }
-    entries.sort(function(a,b){ return lbLeaderboardSeconds(b) - lbLeaderboardSeconds(a); });
-    lbList.innerHTML = '';
-    if(!entries.length){
-      lbEmpty.hidden = false;
-      lbEmpty.textContent = 'No entries yet. Join and start focusing to appear here.';
-      return;
-    }
-    lbEmpty.hidden = true;
-    entries.forEach(function(item, idx){
-      var li = document.createElement('li');
-      var name = String(item.name || 'Unknown');
-      var isYou = lbIsCurrentUser(item);
-      var serverSeconds = Number(item.totalSeconds != null ? item.totalSeconds : item.seconds);
-      if(!Number.isFinite(serverSeconds)) serverSeconds = 0;
-      if(isYou && !item._localOnly) lbServerSeconds = Math.max(lbServerSeconds, serverSeconds);
-      var secs = isYou ? ((lbSeasonNumber >= 2 ? lbSeasonSeconds : lbServerSeconds) + Math.max(0, Math.floor(Number(pendingFocusSeconds) || 0))) : serverSeconds;
-      li.className = 'lb-row' + (isYou ? ' is-you' : '');
-      li.innerHTML = '<span class="lb-rank">'+(idx+1)+'</span><span class="lb-name"></span><span class="lb-time"></span>';
-      li.querySelector('.lb-name').textContent = name + (isYou ? ' (you)' : '');
-      li.querySelector('.lb-time').textContent = formatFocusTime(secs);
+    if(!lbList||!lbEmpty)return;
+    var entries=Array.isArray(items)?items.slice():[];
+    if(entries.length&&Number(entries[0].seasonNumber))lbApplySeasonNumber(entries[0].seasonNumber);
+    if(lbUserId&&lbUserName&&!entries.some(lbIsCurrentUser))entries.push({userId:lbUserId,name:lbUserName,_localOnly:true});
+    entries.sort(function(a,b){return lbLeaderboardSeconds(b)-lbLeaderboardSeconds(a);});
+    lbList.innerHTML='';
+    if(!entries.length){lbEmpty.hidden=false;lbEmpty.textContent='No entries yet. Join and start focusing to appear here.';return;}
+    lbEmpty.hidden=true;
+    entries.forEach(function(item,idx){
+      var li=document.createElement('li');
+      var name=String(item.name||'Unknown');
+      var isYou=lbIsCurrentUser(item);
+      var allTime=Number(item&&item.allTimeSeconds!=null?item.allTimeSeconds:(isYou?lbServerSeconds:(item&&(item.totalSeconds!=null?item.totalSeconds:item.seconds))));
+      if(!Number.isFinite(allTime))allTime=0;
+      if(isYou&&!item._localOnly)lbServerSeconds=Math.max(Number(lbServerSeconds)||0,allTime);
+      var secs=isYou?(Number(lbServerSeconds)||0)+Math.max(0,Math.floor(Number(pendingFocusSeconds)||0)):allTime;
+      li.className='lb-row'+(isYou?' is-you':'');
+      li.innerHTML='<span class="lb-rank">'+(idx+1)+'</span><span class="lb-identity"><span class="lb-name"></span></span><span class="lb-time"></span>';
+      var identity=li.querySelector('.lb-identity');
+      var nameNode=li.querySelector('.lb-name');
+      nameNode.textContent=name+(isYou?' (you)':'');
+      if(Number(item.seasonOneBadgeRank)>0){
+        var badge=document.createElement('img');badge.className='lb-badge-art';badge.src=seasonOneBadgeImage;badge.alt='Season 1 top-two badge';badge.title='Season 1 · rank '+String(Number(item.seasonOneBadgeRank));identity.appendChild(badge);
+      }
+      li.querySelector('.lb-time').textContent=formatFocusTime(secs);
       lbList.appendChild(li);
     });
     lbUpdateIdentityUI();
@@ -1253,8 +1276,8 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
     var legacy = legacyFocusSeconds === null ? 0 : legacyFocusSeconds;
     var data = await lbApi('/sync', { method: 'POST', body: JSON.stringify({ userId: lbUserId, totalSeconds: legacy }) });
     lbServerSeconds = Math.max(0, Math.floor(Number(data && data.totalSeconds) || 0));
+    if(data && data.seasonNumber != null) lbApplySeasonNumber(data.seasonNumber);
     if(data && data.seasonSeconds != null) lbSeasonSeconds = Math.max(lbSeasonSeconds, Math.floor(Number(data.seasonSeconds) || 0));
-    if(data && data.seasonNumber != null) lbSeasonNumber = Number(data.seasonNumber) || lbSeasonNumber;
     if(legacyFocusSeconds !== null){
       legacyFocusSeconds = null;
       saveSettings();
@@ -1303,8 +1326,8 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
       var batch = pendingFocusTick;
       var data = await lbApi('/tick', { method:'POST', body:JSON.stringify({ userId:batch.userId || lbUserId, seconds:batch.seconds, tickId:batch.id }) });
       if(data && data.totalSeconds != null) lbServerSeconds = Math.max(lbServerSeconds, Math.floor(Number(data.totalSeconds) || 0));
+      if(data && data.seasonNumber != null) lbApplySeasonNumber(data.seasonNumber);
       if(data && data.seasonSeconds != null) lbSeasonSeconds = Math.max(lbSeasonSeconds, Math.floor(Number(data.seasonSeconds) || 0));
-      if(data && data.seasonNumber != null) lbSeasonNumber = Number(data.seasonNumber) || lbSeasonNumber;
       if(!(data && data.ignored) || (data && data.duplicate)){
         pendingFocusSeconds = Math.max(0, pendingFocusSeconds - batch.seconds);
         pendingFocusTick = null;
@@ -1362,15 +1385,24 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
       var li=document.createElement('li');li.className='recap-player';
       var rank=document.createElement('span');rank.className='recap-rank';rank.textContent=String(Number(item.seasonRank)||index+1).padStart(2,'0');
       var nameWrap=document.createElement('span');nameWrap.className='recap-player-identity';
-      var name=document.createElement('span');name.className='recap-player-name';name.textContent=String(item.name||'Member');nameWrap.appendChild(name);
-      var isSeasonOneChampion=Number(item.seasonOneBadgeRank)>0||recapChampions.some(function(c){return String(c.userId)===String(item.userId)});
-      if(isSeasonOneChampion){
-        var badge=document.createElement('img');badge.className='season-badge-art';badge.src=seasonOneBadgeImage;badge.alt='Season 1 top-two badge';badge.title='Season 1 · rank '+String(Number(item.seasonOneBadgeRank)||((recapChampions.find(function(c){return String(c.userId)===String(item.userId)})||{}).rank||'?'));badge.dataset.badgeImageSlot='season-one-top-two';nameWrap.appendChild(badge);
+      var nameLine=document.createElement('span');nameLine.className='recap-player-name-line';
+      var name=document.createElement('span');name.className='recap-player-name';name.textContent=String(item.name||'Member');nameLine.appendChild(name);
+      var isChampion=Number(item.seasonOneBadgeRank)>0||recapChampions.some(function(c){return String(c.userId)===String(item.userId)});
+      if(isChampion){
+        var championInfo=recapChampions.find(function(c){return String(c.userId)===String(item.userId)})||{};
+        var badge=document.createElement('img');badge.className='season-badge-art';badge.src=seasonOneBadgeImage;badge.alt='Season 1 top-two badge';badge.title='Season 1 · rank '+String(Number(item.seasonOneBadgeRank)||championInfo.rank||'?');badge.dataset.badgeImageSlot='season-one-top-two';nameLine.appendChild(badge);
       }
-      var time=document.createElement('span');time.className='recap-player-time';time.textContent=displayDuration(item.totalSeconds);
+      nameWrap.appendChild(nameLine);
+      var seasonNumber=Number(item.seasonNumber)||lbSeasonNumber;
+      if(seasonNumber>=2){
+        var prior=Number(item.seasonOneSeconds);
+        if(!Number.isFinite(prior)){var allTime=Number(item.allTimeSeconds);var current=Number(item.seasonSeconds!=null?item.seasonSeconds:item.totalSeconds)||0;prior=Number.isFinite(allTime)?Math.max(0,allTime-current):0;}
+        var history=document.createElement('small');history.className='recap-player-history';history.textContent='Season 1 · '+displayDuration(prior);nameWrap.appendChild(history);
+      }
+      var time=document.createElement('span');time.className='recap-player-time';time.textContent=displayDuration(item.seasonSeconds!=null?item.seasonSeconds:item.totalSeconds);
       li.appendChild(rank);li.appendChild(nameWrap);li.appendChild(time);recapLeaderboard.appendChild(li);
     });
-    recapSetText('recapMemberCount', (items||[]).length ? (items.length+' members') : 'No members yet');
+    recapSetText('recapMemberCount',(items||[]).length?(items.length+' members'):'No members yet');
   }
   function renderRecapStats(stats){
     recapData=stats;
@@ -1404,7 +1436,7 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
     try{
       var results=await Promise.all([lbApi('/season'),lbApi('/leaderboard'),lbApi('/stats/'+encodeURIComponent(lbUserId))]);
       var season=results[0],items=Array.isArray(results[1])?results[1]:[],stats=results[2];
-      recapSeason=season;recapChampions=season.champions||[];lbSeasonNumber=Number(season.seasonNumber)||lbSeasonNumber;
+      recapSeason=season;recapChampions=season.champions||[];lbApplySeasonNumber(season.seasonNumber);
       lbServerSeconds=Math.max(lbServerSeconds,Number(stats.allTimeSeconds)||0);
       lbSeasonSeconds=Math.max(lbSeasonSeconds,Number(stats.seasonSeconds)||0);
       recapSetText('recapSeasonLabel',String(season.name||('Season '+season.seasonNumber)).toUpperCase());
@@ -1466,7 +1498,7 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
     renderSeasonCountdown();
     if(Date.now()<seasonTwoStartsAt.getTime())return;
     if(seasonClockTimer){clearInterval(seasonClockTimer);seasonClockTimer=null;}
-    if(!seasonIntroSeen && seasonReveal && seasonReveal.hidden){seasonReveal.hidden=false;playSeasonTokenReveal();}
+    if(!seasonIntroSeen && seasonReveal && seasonReveal.hidden){seasonIntroSeen=true;saveSettings();seasonReveal.hidden=false;playSeasonTokenReveal();}
     if(lbUserId&&lbUserName) loadRecapScreen();
   }
   document.getElementById('openRecapScreen').addEventListener('click',openRecapScreen);
@@ -1479,8 +1511,6 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
   document.addEventListener('visibilitychange',function(){if(document.hidden){saveSettings();lbSendTick(true);}else checkSeasonTransition();});
   renderSeasonCountdown();
   seasonClockTimer=setInterval(checkSeasonTransition,1000);
-  if(Date.now()>=seasonTwoStartsAt.getTime()) checkSeasonTransition();
-
   function lbInit(){
     lbUpdateIdentityUI();
     if(lbJoinBtn) lbJoinBtn.addEventListener('click', lbJoin);
@@ -1747,6 +1777,7 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
     }catch(e){}
   })();
   lbInit();
+  checkSeasonTransition();
 })();
 </script>
 </body>

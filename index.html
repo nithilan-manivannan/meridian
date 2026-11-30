@@ -638,6 +638,13 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
 <style id="season2-scrollbar-fixes">
   .customize-panel,.meridian-recap,.lb-list{scrollbar-width:none!important;-ms-overflow-style:none!important}
   .customize-panel::-webkit-scrollbar,.meridian-recap::-webkit-scrollbar,.lb-list::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+  .lb-score-caption{margin:3px 0 2px}
+  .lb-identity{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important}
+  #lbList .lb-name{min-width:0!important;flex:1 1 auto!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  #lbList .lb-badge-art{display:block!important;width:27px!important;height:27px!important;flex:0 0 27px!important;object-fit:contain!important;object-position:center!important;border-radius:6px!important;border:1px solid rgba(216,184,114,.8)!important;background:rgba(216,184,114,.1)!important;box-shadow:0 0 9px rgba(216,184,114,.24)!important}
+  #recapLeaderboard .recap-player-name-line{display:flex;align-items:center;gap:8px;min-width:0}
+  #recapLeaderboard .season-badge-art{display:block;width:30px;height:30px;flex:0 0 30px;object-fit:contain;object-position:center;border-radius:6px;border:1px solid rgba(216,184,114,.8);background:rgba(216,184,114,.1);box-shadow:0 0 10px rgba(216,184,114,.24)}
+  @media(max-width:430px){#lbList .lb-badge-art{width:25px!important;height:25px!important;flex-basis:25px!important}}
 </style>
 </head>
 <body>
@@ -741,7 +748,7 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
       <button class="panel-action lb-inline-btn" id="lbChangeNameBtn" type="button">Change name</button>
     </div>
     <p class="panel-status" id="lbStatus" role="status" aria-live="polite"></p>
-    <p class="lb-small lb-alltime-caption">All-time focus</p><ol class="lb-list" id="lbList"></ol>
+    <p class="lb-small lb-score-caption" id="lbScoreCaption">Season 2 focus</p><ol class="lb-list" id="lbList"></ol>
     <p class="lb-empty" id="lbEmpty">Loading leaderboard...</p>
   </div>
 </div>
@@ -848,8 +855,9 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
       note.textContent = (lbUserId && lbUserName) ? 'Database total' :
         (legacyFocusSeconds !== null ? 'Join to migrate your saved focus time' : 'Join to track focus time');
     }
+    var ownSeasonTime = Math.max(0, Math.floor(Number(lbSeasonSeconds) || 0)) + Math.max(0, Math.floor(Number(pendingFocusSeconds) || 0));
     var ownTime = document.querySelector('#lbList .lb-row.is-you .lb-time');
-    if(ownTime){ ownTime.textContent = formatFocusTime(displaySeconds); }
+    if(ownTime){ ownTime.textContent = formatFocusTime(ownSeasonTime); }
   }
 
   function renderClock(){
@@ -1176,6 +1184,8 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
     if(lbRefreshBtn) lbRefreshBtn.hidden = !hasUser;
     var currentName = document.getElementById('lbCurrentName');
     if(currentName) currentName.textContent = lbUserName || '';
+    var scoreCaption = document.getElementById('lbScoreCaption');
+    if(scoreCaption) scoreCaption.textContent = 'Season ' + (Number(lbSeasonNumber) || 2) + ' focus';
     renderFocusTotal();
     lbSyncVajnchThemeOption();
   }
@@ -1193,12 +1203,10 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
 
   function lbLeaderboardSeconds(item){
     var pending=Math.max(0,Math.floor(Number(pendingFocusSeconds)||0));
-    if(lbIsCurrentUser(item)){
-      var current=(!item._localOnly&&item.allTimeSeconds!=null)?Number(item.allTimeSeconds):Number(lbServerSeconds)||0;
-      return Math.max(Number.isFinite(current)?current:0,Number(lbServerSeconds)||0)+pending;
-    }
-    var seconds=Number(item&&(item.allTimeSeconds!=null?item.allTimeSeconds:(item.totalSeconds!=null?item.totalSeconds:item.seconds)));
-    return Number.isFinite(seconds)?seconds:0;
+    var value=Number(item&&(item.seasonSeconds!=null?item.seasonSeconds:(item.totalSeconds!=null?item.totalSeconds:item.seconds)));
+    if(!Number.isFinite(value))value=0;
+    if(lbIsCurrentUser(item))return Math.max(value,Number(lbSeasonSeconds)||0)+pending;
+    return value;
   }
   function lbRenderList(items){
     if(!lbList||!lbEmpty)return;
@@ -1215,8 +1223,13 @@ html[data-theme="vajnch"] .bg-scrim{background:rgba(7,9,11,var(--scrim));}
       var isYou=lbIsCurrentUser(item);
       var allTime=Number(item&&item.allTimeSeconds!=null?item.allTimeSeconds:(isYou?lbServerSeconds:(item&&(item.totalSeconds!=null?item.totalSeconds:item.seconds))));
       if(!Number.isFinite(allTime))allTime=0;
-      if(isYou&&!item._localOnly)lbServerSeconds=Math.max(Number(lbServerSeconds)||0,allTime);
-      var secs=isYou?(Number(lbServerSeconds)||0)+Math.max(0,Math.floor(Number(pendingFocusSeconds)||0)):allTime;
+      var seasonTime=Number(item&&(item.seasonSeconds!=null?item.seasonSeconds:(item.totalSeconds!=null?item.totalSeconds:(isYou?lbSeasonSeconds:item.seconds))));
+      if(!Number.isFinite(seasonTime))seasonTime=0;
+      if(isYou&&!item._localOnly){
+        lbServerSeconds=Math.max(Number(lbServerSeconds)||0,allTime);
+        lbSeasonSeconds=Math.max(Number(lbSeasonSeconds)||0,Math.max(0,Math.floor(seasonTime)));
+      }
+      var secs=isYou?(Number(lbSeasonSeconds)||0)+Math.max(0,Math.floor(Number(pendingFocusSeconds)||0)):Math.max(0,Math.floor(seasonTime));
       li.className='lb-row'+(isYou?' is-you':'');
       li.innerHTML='<span class="lb-rank">'+(idx+1)+'</span><span class="lb-identity"><span class="lb-name"></span></span><span class="lb-time"></span>';
       var identity=li.querySelector('.lb-identity');
